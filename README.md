@@ -91,7 +91,7 @@ Probabilité de succès = 1/3 × 0 + 1/3 × 1 + 1/3 × 1 = 2/3 ≈ 0,667.
 ### Questions 2 et 3 — nos choix d'implémentation
 
 - Représentation des objets, d'une décision x et d'un témoin : un objet est une liste `[poids, valeur]` et l'instance est la liste `objets` de ces couples (l'objet i est `objets[i]`, indices à partir de 0). Une décision x est représentée par la liste des indices des objets emportés (par exemple `[1, 2]` pour le vecteur (0, 1, 1)) ; un témoin est une telle liste qui respecte la capacité K et atteint la cible V.
-- Ce que vérifie notre fonction de validation, dans quel ordre : …
+- Ce que vérifie notre fonction de validation, dans quel ordre : `valider(objets, K, V, indices)` vérifie d'abord chaque indice (entier, compris entre 0 et n−1), puis l'absence de doublon (`len(set(indices)) != len(indices)`), puis seulement le poids total ≤ K et la valeur totale ≥ V. Dès qu'une vérification échoue, elle renvoie `False`. Les indices sont contrôlés en premier pour ne jamais lire une case inexistante (`IndexError`) ni un indice négatif, que Python accepterait en silence (`objets[-1]` est le dernier objet).
 - Comment notre tentative liste les candidats (xⱼ = 0 et wⱼ + Σ wᵢxᵢ ≤ K) et s'arrête : …
 
 ### Premier contrôle
