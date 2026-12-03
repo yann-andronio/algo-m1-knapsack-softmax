@@ -1,6 +1,6 @@
 import json
 
-
+#etape1
 def charger_instance(chemin):
     """Lit un fichier JSON et renvoie l'instance (un dictionnaire)."""
     with open(chemin) as f:
@@ -22,7 +22,7 @@ def valeur_de(objets, indices):
         total = total + objets[i][1]   # [1] = valeur
     return total
 
-
+#etape2
 def valider(objets, K, V, indices):
     """Renvoie True si les indices forment un témoin, False sinon."""
     n = len(objets)
@@ -38,3 +38,38 @@ def valider(objets, K, V, indices):
 
     # 3. et 4. Capacité respectée et cible atteinte
     return poids_de(objets, indices) <= K and valeur_de(objets, indices) >= V
+
+#etape 3
+def choisir(candidats, rng):
+    """Tire uniformément un indice parmi les candidats."""
+    return rng.choice(candidats)
+
+
+def tentative(objets, K, V, rng):
+    """Une tentative uniforme. Renvoie un témoin (liste d'indices) ou None."""
+    n = len(objets)
+    sac = []        # indices des objets déjà mis dans le sac
+    poids = 0       # poids actuellement emporté
+    valeur = 0      # valeur actuellement emportée
+
+    while True:
+        # La cible est-elle atteinte ? Si oui, on vérifie et on rend le témoin.
+        if valeur >= V:
+            if valider(objets, K, V, sac):
+                return sac
+
+        # Quels objets peuvent encore entrer ?
+        candidats = []
+        for j in range(n):
+            if j not in sac and poids + objets[j][0] <= K:
+                candidats.append(j)
+
+        # Plus rien ne rentre : échec
+        if len(candidats) == 0:
+            return None
+
+        # On en tire un seul et on l'ajoute
+        j = choisir(candidats, rng)
+        sac.append(j)
+        poids = poids + objets[j][0]
+        valeur = valeur + objets[j][1]

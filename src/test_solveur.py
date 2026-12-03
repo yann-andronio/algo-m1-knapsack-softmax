@@ -1,10 +1,24 @@
-from solveur import charger_instance, poids_de, valeur_de, valider
+import random
+
+from solveur import charger_instance, poids_de, valeur_de, valider, choisir, tentative
 
 
 def charger(nom):
     """Renvoie (objets, K, V) d'une instance."""
     instance = charger_instance(f"instances/{nom}.json")
     return instance["objets"], instance["capacite"], instance["cible"]
+
+
+class ToujoursLePremier:
+    """Faux générateur : choisit toujours le premier candidat (pas de hasard)."""
+    def choice(self, liste):
+        return liste[0]
+
+
+class ToujoursLeDernier:
+    """Faux générateur : choisit toujours le dernier candidat (pas de hasard)."""
+    def choice(self, liste):
+        return liste[-1]
 
 
 def test_poids_et_valeur():
@@ -55,10 +69,54 @@ def test_valider_impossible_3():
     assert valider(objets, K, V, [1, 2]) is False   # valeur 10 < 11
 
 
+def test_choisir():
+    rng = random.Random(101)
+    for _ in range(100):
+        assert choisir([4, 7, 9], rng) in [4, 7, 9]   # toujours un candidat
+    assert choisir([5], rng) == 5                      # un seul candidat : certain
+
+
+def test_tentative_deterministe():
+    objets, K, V = charger("cours_3")
+
+    # On prend toujours A en premier : B et C ne rentrent plus -> échec
+    assert tentative(objets, K, V, ToujoursLePremier()) is None
+
+    # On prend toujours le dernier candidat : C, puis B -> {C, B}
+    assert tentative(objets, K, V, ToujoursLeDernier()) == [2, 1]
+
+
+def test_tentative_resultats_possibles():
+    objets, K, V = charger("cours_3")
+    rng = random.Random(101)
+    for _ in range(100):
+        resultat = tentative(objets, K, V, rng)
+        # Soit échec, soit un des deux ordres possibles du témoin {B, C}
+        assert resultat is None or resultat in ([1, 2], [2, 1])
+
+
+def test_tentative_impossible_3():
+    objets, K, V = charger("impossible_3")
+    rng = random.Random(101)
+    for _ in range(100):
+        assert tentative(objets, K, V, rng) is None   # cible 11 inatteignable
+
+
+def test_tentative_cible_deja_atteinte():
+    objets, K, V = charger("cours_3")
+    # Avec V = 0, le sac vide suffit : on renvoie un sac vide valide
+    assert tentative(objets, K, 0, random.Random(1)) == []
+
+
 if __name__ == "__main__":
     test_poids_et_valeur()
     test_valider_question_1()
     test_valider_autres_cas()
     test_valider_indices_invalides()
     test_valider_impossible_3()
+    test_choisir()
+    test_tentative_deterministe()
+    test_tentative_resultats_possibles()
+    test_tentative_impossible_3()
+    test_tentative_cible_deja_atteinte()
     print("Tous les tests passent.")
