@@ -127,8 +127,9 @@ Un OUI est une preuve : le témoin renvoyé a été vérifié par `valider`. Qua
 
 ### `qualite_6` : prévision AVANT exécution
 
-- Premier choix du glouton par valeur : … ; conséquence sur le remplissage : …
-- Premier choix du glouton par densité : … ; conséquence sur le remplissage : …
+- Premier choix du glouton par valeur : l'objet 0 (9, 19), car sa valeur 19 est la plus grande (les petits objets valent 5) ; conséquence sur le remplissage : il occupe 9 des 10 unités de capacité, il reste 1, aucun petit objet (poids 2) ne rentre, le sac vaut 19 < 25 : échec à chaque tentative.
+- Premier choix du glouton par densité : un des cinq petits objets, car 5/2 = 2,5 est supérieur à 19/9 ≈ 2,11 (égalité entre les cinq petits, tirage uniforme parmi eux) ; conséquence sur le remplissage : le gros objet ne rentre plus (2 + 9 > 10), on prend les cinq petits, poids 10 et valeur 25 : succès à chaque tentative.
+- Pour l'uniforme, nous prévoyons 5/6 ≈ 0,833 : seul le tirage du gros objet en premier (probabilité 1/6) fait échouer la tentative.
 
 ### Question 4 — notre tirage pondéré
 

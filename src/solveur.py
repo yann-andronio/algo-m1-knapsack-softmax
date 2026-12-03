@@ -1,6 +1,6 @@
 import json
 
-#etape1
+
 def charger_instance(chemin):
     """Lit un fichier JSON et renvoie l'instance (un dictionnaire)."""
     with open(chemin) as f:
@@ -22,7 +22,7 @@ def valeur_de(objets, indices):
         total = total + objets[i][1]   # [1] = valeur
     return total
 
-#etape2
+
 def valider(objets, K, V, indices):
     """Renvoie True si les indices forment un témoin, False sinon."""
     n = len(objets)
@@ -39,7 +39,7 @@ def valider(objets, K, V, indices):
     # 3. et 4. Capacité respectée et cible atteinte
     return poids_de(objets, indices) <= K and valeur_de(objets, indices) >= V
 
-#etape 3
+
 def choisir(candidats, rng):
     """Tire uniformément un indice parmi les candidats."""
     return rng.choice(candidats)
@@ -74,6 +74,7 @@ def tentative(objets, K, V, rng):
         poids = poids + objets[j][0]
         valeur = valeur + objets[j][1]
 
+
 def solveur_budget(objets, K, V, budget, rng):
     """Enchaîne au plus `budget` tentatives, s'arrête au premier témoin.
 
@@ -86,3 +87,36 @@ def solveur_budget(objets, K, V, budget, rng):
         if temoin is not None:
             return "OUI", temoin, numero
     return "INCONNU", None, budget
+
+
+# ---------------------------------------------------------------
+# Partie 2 : qualités
+# ---------------------------------------------------------------
+
+def qualites(objets, critere):
+    """Score brut de chaque objet.
+
+    critere = "valeur"  -> q_i = v_i
+    critere = "densite" -> q_i = v_i / w_i
+    """
+    scores = []
+    for poids, valeur in objets:
+        if critere == "valeur":
+            scores.append(valeur)
+        elif critere == "densite":
+            scores.append(valeur / poids)
+        else:
+            raise ValueError("critère inconnu : " + critere)
+    return scores
+
+
+def normaliser(scores):
+    """Normalisation min-max : ramène les scores dans [0, 1].
+
+    Si tous les scores sont égaux, on leur donne la même valeur (1.0).
+    """
+    mini = min(scores)
+    maxi = max(scores)
+    if maxi == mini:
+        return [1.0 for _ in scores]
+    return [(q - mini) / (maxi - mini) for q in scores]

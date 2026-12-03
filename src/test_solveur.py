@@ -2,6 +2,7 @@ import random
 
 from solveur import (
     charger_instance, poids_de, valeur_de, valider, choisir, tentative, solveur_budget,
+    qualites, normaliser,
 )
 from experiences import compter_succes
 
@@ -137,6 +138,47 @@ def test_compter_succes_reproductible():
     assert compter_succes(objets, K, V, 101, 300) == 196
 
 
+def test_qualites():
+    objets, K, V = charger("cours_3")
+    assert qualites(objets, "valeur") == [7, 5, 5]
+    densites = qualites(objets, "densite")
+    assert abs(densites[0] - 7 / 4) < 1e-12
+    assert abs(densites[1] - 5 / 3) < 1e-12
+    assert abs(densites[2] - 5 / 3) < 1e-12
+
+    objets6, K6, V6 = charger("qualite_6")
+    assert qualites(objets6, "valeur") == [19, 5, 5, 5, 5, 5]
+    densites6 = qualites(objets6, "densite")
+    assert densites6[0] < densites6[1]            # le gros est MOINS dense que les petits
+    assert densites6[1] == 2.5
+
+    # Un critère inconnu doit provoquer une erreur claire
+    try:
+        qualites(objets, "poids")
+        assert False, "une ValueError était attendue"
+    except ValueError:
+        pass
+
+
+def test_normaliser():
+    assert normaliser([1, 3, 5]) == [0.0, 0.5, 1.0]
+    assert normaliser([2, 2, 2]) == [1.0, 1.0, 1.0]   # scores tous égaux
+    assert normaliser([7]) == [1.0]                    # un seul score
+
+    # qualite_6 : valeur -> le gros objet à 1, les petits à 0
+    objets6, K6, V6 = charger("qualite_6")
+    assert normaliser(qualites(objets6, "valeur")) == [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    # qualite_6 : densité -> le gros objet à 0, les petits à 1
+    assert normaliser(qualites(objets6, "densite")) == [0.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+    # compromis_10 : A = 1, B et C = 16/17, les sept D = 0
+    objets10, K10, V10 = charger("compromis_10")
+    q = normaliser(qualites(objets10, "densite"))
+    assert q[0] == 1.0
+    assert abs(q[1] - 16 / 17) < 1e-9 and abs(q[2] - 16 / 17) < 1e-9
+    assert q[3:] == [0.0] * 7
+
+
 if __name__ == "__main__":
     test_poids_et_valeur()
     test_valider_question_1()
@@ -151,4 +193,6 @@ if __name__ == "__main__":
     test_solveur_budget_deterministe()
     test_solveur_budget_impossible_3()
     test_compter_succes_reproductible()
+    test_qualites()
+    test_normaliser()
     print("Tous les tests passent.")
