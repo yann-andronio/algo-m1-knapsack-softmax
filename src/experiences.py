@@ -2,7 +2,7 @@ import csv
 import os
 import random
 
-from solveur import charger_instance, tentative, solveur_budget
+from solveur import charger_instance, tentative, solveur_budget, qualites, probabilites
 
 GRAINES = [101, 202, 303]
 NB_TENTATIVES = 300
@@ -72,6 +72,32 @@ def controle_solveur_budget():
         print(f"{nom} (V={V}) : {reponse}, témoin={temoin}, tentatives utilisées={utilise}")
 
 
+def question_5():
+    """Probabilités softmax pour le premier tirage de cours_3 (densités brutes, T = 0,10)."""
+    objets, K, V = charger("cours_3")
+    scores = qualites(objets, "densite")          # densités BRUTES (pas normalisées)
+    candidats = [0, 1, 2]                         # A, B, C
+    T = 0.10
+    probas = probabilites(candidats, scores, T)
+
+    print()
+    print("=== Question 5 : cours_3, densités brutes, T = 0,10 ===")
+    cumul = 0.0
+    cumuls = []
+    for nom, j, p in zip("ABC", candidats, probas):
+        cumul = cumul + p
+        cumuls.append(cumul)
+        print(f"{nom} : q = {scores[j]:.4f}, P = {p:.4f}, cumul = {cumul:.4f}")
+    print(f"Somme des probabilités : {sum(probas):.4f}")
+
+    u = 0.60
+    for nom, c in zip("ABC", cumuls):
+        if c > u:
+            print(f"Pour u = {u}, l'objet tiré est {nom}")
+            break
+
+
 if __name__ == "__main__":
     controle_cours_3()
     controle_solveur_budget()
+    question_5()

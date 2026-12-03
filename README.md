@@ -134,18 +134,20 @@ Un OUI est une preuve : le témoin renvoyé a été vérifié par `valider`. Qua
 ### Question 4 — notre tirage pondéré
 
 Comment nous calculons les probabilités, le cumul et le cas où les arrondis empêchent tout dépassement :
-
+`probabilites(candidats, scores, T)` applique la formule du sujet aux seuls candidats admissibles : on calcule m, le plus grand score parmi eux, puis aᵢ = exp((qᵢ − m)/T) et Pᵢ = aᵢ / Σ aⱼ. Soustraire m évite tout débordement de l'exponentielle (tous les exposants sont ≤ 0) sans changer les probabilités. `choisir` tire un seul nombre u avec `rng.random()` (dans [0, 1[), parcourt les candidats en cumulant les probabilités et renvoie le premier dont le cumul dépasse strictement u (`cumul > u`). Comme les probabilités sont des nombres à virgule approchés, leur somme peut valoir un peu moins que 1 ; si u dépasse alors le dernier cumul, la fonction renvoie le dernier candidat (`candidats[-1]`). Pour T = 0, `choisir` tire uniformément (`rng.choice`) parmi les candidats dont le score est maximal.
 …
 
 ### Question 5 — calcul à la main (`cours_3`, densités brutes, T = 0,10)
 
+Avec q_A = 7/4 = 1,75 et q_B = q_C = 5/3 ≈ 1,6667, m = 1,75 et T = 0,10 : a_A = exp(0) = 1 et a_B = a_C = exp((1,6667 − 1,75)/0,10) = exp(−0,8333) ≈ 0,4346. La somme des aᵢ vaut 1,8692.
+
 | Objet | Densité qᵢ | aᵢ | Pᵢ | Cumul |
 |---|---|---|---|---|
-| A | … | … | … | … |
-| B | … | … | … | … |
-| C | … | … | … | … |
+| A | 1,7500 | 1 | 0,5350 | 0,5350 |
+| B | 1,6667 | 0,4346 | 0,2325 | 0,7675 |
+| C | 1,6667 | 0,4346 | 0,2325 | 1,0000 |
 
-Somme des probabilités : … · Objet tiré pour u = 0,60 : …
+Somme des probabilités : 1 · Objet tiré pour u = 0,60 : **B** (le premier cumul qui dépasse 0,60 est 0,7675).
 
 ### Question 6 — vérification et mesures
 

@@ -2,7 +2,7 @@ import random
 
 from solveur import (
     charger_instance, poids_de, valeur_de, valider, choisir, tentative, solveur_budget,
-    qualites, normaliser,
+    qualites, normaliser, probabilites,
 )
 from experiences import compter_succes
 
@@ -17,6 +17,15 @@ class ToujoursLePremier:
     """Faux générateur : choisit toujours le premier candidat (pas de hasard)."""
     def choice(self, liste):
         return liste[0]
+
+
+class UnSeulU:
+    """Faux générateur : random() renvoie toujours le u imposé (pour tester le cumul)."""
+    def __init__(self, u):
+        self.u = u
+
+    def random(self):
+        return self.u
 
 
 class ToujoursLeDernier:
@@ -179,6 +188,76 @@ def test_normaliser():
     assert q[3:] == [0.0] * 7
 
 
+def test_probabilites_question_5():
+    objets, K, V = charger("cours_3")
+    densites = qualites(objets, "densite")          # densités BRUTES
+    P = probabilites([0, 1, 2], densites, 0.10)
+
+    assert abs(sum(P) - 1.0) < 1e-12                # la distribution totalise 1
+    assert abs(P[0] - 0.5350) < 1e-4                # A
+    assert abs(P[1] - 0.2325) < 1e-4                # B
+    assert abs(P[2] - 0.2325) < 1e-4                # C
+
+
+def test_probabilites_proprietes():
+    scores = [1.0, 0.5, 0.0]
+
+    # Petite température : presque tout sur le meilleur
+    assert probabilites([0, 1, 2], scores, 0.01)[0] > 0.999
+    # Grande température : presque uniforme
+    for p in probabilites([0, 1, 2], scores, 1000):
+        assert abs(p - 1 / 3) < 0.01
+    # Sous-ensemble de candidats : les probabilités suivent l'ordre des candidats
+    P = probabilites([1, 2], [5.0, 3.0, 3.0], 0.5)
+    assert len(P) == 2 and abs(P[0] - 0.5) < 1e-12 and abs(P[1] - 0.5) < 1e-12
+    # Pas de dépassement de capacité des flottants avec de grands scores
+    assert abs(sum(probabilites([0, 1], [1000.0, 999.0], 0.1)) - 1.0) < 1e-12
+
+
+def test_choisir_softmax_cumul():
+    objets, K, V = charger("cours_3")
+    densites = qualites(objets, "densite")
+    candidats = [0, 1, 2]                            # cumuls : 0.5350, 0.7675, 1.0
+
+    assert choisir(candidats, UnSeulU(0.60), densites, 0.10) == 1    # question 5 : B
+    assert choisir(candidats, UnSeulU(0.0), densites, 0.10) == 0     # A
+    assert choisir(candidats, UnSeulU(0.53), densites, 0.10) == 0    # juste avant 0.5350
+    assert choisir(candidats, UnSeulU(0.54), densites, 0.10) == 1    # juste après
+    assert choisir(candidats, UnSeulU(0.99), densites, 0.10) == 2    # C
+    # Si les arrondis empêchent tout dépassement, on renvoie le dernier candidat
+    assert choisir(candidats, UnSeulU(1.0), densites, 0.10) == 2
+
+
+def test_choisir_glouton():
+    rng = random.Random(1)
+    for _ in range(50):
+        assert choisir([0, 1, 2], rng, [1.0, 5.0, 3.0], 0) == 1     # le meilleur score
+
+    # Égalité de scores : uniforme parmi les meilleurs, jamais le plus faible
+    vus = set()
+    for _ in range(200):
+        vus.add(choisir([0, 1, 2], rng, [2.0, 2.0, 1.0], 0))
+    assert vus == {0, 1}
+
+
+def test_tentative_gloutons_qualite_6():
+    objets, K, V = charger("qualite_6")
+    valeur = normaliser(qualites(objets, "valeur"))
+    densite = normaliser(qualites(objets, "densite"))
+    rng = random.Random(101)
+    for _ in range(50):
+        assert tentative(objets, K, V, rng, valeur, 0) is None          # gros objet : échec
+        assert tentative(objets, K, V, rng, densite, 0) is not None     # cinq petits : succès
+
+
+def test_tentative_glouton_compromis_10():
+    objets, K, V = charger("compromis_10")
+    densite = normaliser(qualites(objets, "densite"))
+    rng = random.Random(101)
+    for _ in range(50):
+        assert tentative(objets, K, V, rng, densite, 0) is None         # A d'abord : piège
+
+
 if __name__ == "__main__":
     test_poids_et_valeur()
     test_valider_question_1()
@@ -195,4 +274,10 @@ if __name__ == "__main__":
     test_compter_succes_reproductible()
     test_qualites()
     test_normaliser()
+    test_probabilites_question_5()
+    test_probabilites_proprietes()
+    test_choisir_softmax_cumul()
+    test_choisir_glouton()
+    test_tentative_gloutons_qualite_6()
+    test_tentative_glouton_compromis_10()
     print("Tous les tests passent.")

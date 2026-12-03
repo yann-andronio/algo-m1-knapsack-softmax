@@ -1,4 +1,5 @@
 import json
+import math
 
 
 def charger_instance(chemin):
@@ -40,13 +41,47 @@ def valider(objets, K, V, indices):
     return poids_de(objets, indices) <= K and valeur_de(objets, indices) >= V
 
 
-def choisir(candidats, rng):
-    """Tire uniformément un indice parmi les candidats."""
-    return rng.choice(candidats)
+def probabilites(candidats, scores, T):
+    """Probabilités softmax des candidats (dans le même ordre que candidats).
+
+    m = max des scores ; a_i = exp((q_i - m) / T) ; P_i = a_i / somme des a_j
+    """
+    m = max(scores[j] for j in candidats)
+    a = [math.exp((scores[j] - m) / T) for j in candidats]
+    total = sum(a)
+    return [x / total for x in a]
 
 
-def tentative(objets, K, V, rng):
-    """Une tentative uniforme. Renvoie un témoin (liste d'indices) ou None."""
+def choisir(candidats, rng, scores=None, T=None):
+    """Choisit un indice parmi les candidats.
+
+    - scores absent : tirage uniforme
+    - T == 0        : glouton (uniforme parmi les candidats de score maximal)
+    - T > 0         : softmax (un seul tirage u, probabilités cumulées)
+    """
+    if scores is None:
+        return rng.choice(candidats)
+
+    if T == 0:
+        m = max(scores[j] for j in candidats)
+        meilleurs = [j for j in candidats if scores[j] == m]
+        return rng.choice(meilleurs)
+
+    probas = probabilites(candidats, scores, T)
+    u = rng.random()                  # un seul tirage de u par choix
+    cumul = 0.0
+    for j, p in zip(candidats, probas):
+        cumul = cumul + p
+        if cumul > u:                 # premier cumul qui dépasse STRICTEMENT u
+            return j
+    return candidats[-1]              # arrondis : on renvoie le dernier candidat
+
+
+def tentative(objets, K, V, rng, scores=None, T=None):
+    """Une tentative. Renvoie un témoin (liste d'indices) ou None.
+
+    Sans scores : tirage uniforme. Avec scores et T : glouton (T=0) ou softmax (T>0).
+    """
     n = len(objets)
     sac = []        # indices des objets déjà mis dans le sac
     poids = 0       # poids actuellement emporté
@@ -69,29 +104,11 @@ def tentative(objets, K, V, rng):
             return None
 
         # On en tire un seul et on l'ajoute
-        j = choisir(candidats, rng)
+        j = choisir(candidats, rng, scores, T)
         sac.append(j)
         poids = poids + objets[j][0]
         valeur = valeur + objets[j][1]
 
-
-def solveur_budget(objets, K, V, budget, rng):
-    """Enchaîne au plus `budget` tentatives, s'arrête au premier témoin.
-
-    Renvoie (reponse, temoin, tentatives_utilisees) :
-    - ("OUI", temoin, n)  si un témoin est trouvé à la tentative n
-    - ("INCONNU", None, budget) si toutes les tentatives ont échoué
-    """
-    for numero in range(1, budget + 1):
-        temoin = tentative(objets, K, V, rng)
-        if temoin is not None:
-            return "OUI", temoin, numero
-    return "INCONNU", None, budget
-
-
-# ---------------------------------------------------------------
-# Partie 2 : qualités
-# ---------------------------------------------------------------
 
 def qualites(objets, critere):
     """Score brut de chaque objet.
@@ -120,3 +137,17 @@ def normaliser(scores):
     if maxi == mini:
         return [1.0 for _ in scores]
     return [(q - mini) / (maxi - mini) for q in scores]
+
+
+def solveur_budget(objets, K, V, budget, rng, scores=None, T=None):
+    """Enchaîne au plus `budget` tentatives, s'arrête au premier témoin.
+
+    Renvoie (reponse, temoin, tentatives_utilisees) :
+    - ("OUI", temoin, n)  si un témoin est trouvé à la tentative n
+    - ("INCONNU", None, budget) si toutes les tentatives ont échoué
+    """
+    for numero in range(1, budget + 1):
+        temoin = tentative(objets, K, V, rng, scores, T)
+        if temoin is not None:
+            return "OUI", temoin, numero
+    return "INCONNU", None, budget
