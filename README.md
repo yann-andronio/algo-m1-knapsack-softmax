@@ -9,17 +9,15 @@
 
 # Sac à dos 0–1 — compte rendu
 
-**Groupe :** … (5 étudiants au plus) · **Mention et niveau :** …
+**Groupe :** AZCOM (1 étudiant, travail en solo) · **Mention et niveau :** IGGLIA, M1
 
 | Membre (NOM, prénom) | Compte GitHub |
 |---|---|
-| … | @… |
-| … | @… |
-| … | @… |
+| TODIVELO, Yann Andronio | [@yann-andronio](https://github.com/yann-andronio) |
 
 | | |
 |---|---|
-| **Dépôt** | https://github.com/… |
+| **Dépôt** | https://github.com/yann-andronio/algo-m1-knapsack-softmax |
 | **Adresse renseignée dans le [formulaire de rendu](https://docs.google.com/forms/d/e/1FAIpQLSfdw0EA7a1sWar1eDTjVG7BGPA1To9a1hycb2p0MtQXJVK3vQ/viewform)** | Oui / Non |
 | **Date du dernier commit** | … |
 
@@ -31,27 +29,41 @@ Sujet : [github.com/AndryRAB/hackathon-sac-a-dos](https://github.com/AndryRAB/ha
 
 | | |
 |---|---|
-| **Langage et version** | … |
-| **Bibliothèques utilisées** (et pourquoi) | … |
-| **Générateur pseudo-aléatoire** | … (lequel, comment il est initialisé) |
-| **Graines** | … |
-| **Tentatives par graine et par réglage** | … |
+| **Langage et version** | Python 3.… (sortie de `python3 --version`) |
+| **Bibliothèques utilisées** (et pourquoi) | Bibliothèque standard : `json` (lire les instances), `random` (générateur à graine), `math` (exponentielle du softmax), `csv` (écrire les mesures). Externe : `matplotlib` (tracer la courbe). |
+| **Générateur pseudo-aléatoire** | `random.Random(graine)` de la bibliothèque standard (Mersenne Twister). Un générateur neuf est créé pour chaque couple (réglage, graine), initialisé avec la graine. |
+| **Graines** | 101, 202, 303 |
+| **Tentatives par graine et par réglage** | 300 |
 
 Commandes pour relancer chaque expérience, depuis la racine du dépôt :
 
 ```
+python3 src/test_solveur.py
+python3 src/experiences.py
+python3 src/courbe.py
+python3 src/approfondissement.py
 …
 ```
 
 Organisation du dépôt (un mot par fichier ou dossier) :
 
 ```
+instances/                    instances JSON fournies par le sujet
+src/solveur.py                fonctions du solveur (valider, choisir, tentative, softmax...)
+src/test_solveur.py           tests automatiques
+src/experiences.py            mesures des parties 1, 2 et 3, écriture du CSV
+src/courbe.py                 courbe du taux de succès en fonction de T
+src/approfondissement.py      mesures de l'approfondissement (facultatif)
+resultats/                    fichiers CSV et image de la courbe
+README.md                     ce compte rendu
 …
 ```
 
-Format de nos fichiers CSV (une ligne par réglage et par graine) : colonnes et sens de chacune.
 
-…
+Format de nos fichiers CSV (une ligne par réglage et par graine) :
+
+- `resultats/compromis_10.csv` : `instance` (nom de l'instance), `reglage` (uniforme, glouton_densite, T=…), `temperature` (valeur de T, vide pour l'uniforme), `graine`, `tentatives` (300), `succes` (nombre de tentatives réussies). Le taux se recalcule par `succes / tentatives`.
+- `resultats/approfondissement.csv` : `famille`, `n` (taille), `fraction_optimum` (70, 90 ou 100), `cible`, `reglage`, `graine`, `tentatives`, `succes`.
 
 ---
 
@@ -210,21 +222,21 @@ Quelle stratégie trouve le plus souvent une solution avec un budget fixé, et d
 Cochez une case :
 
 - [ ] Aucun membre du groupe n'a utilisé d'outil d'IA pour ce hackathon.
-- [ ] Un ou plusieurs membres ont utilisé des outils d'IA, détaillés ci-dessous.
+- [x] Un ou plusieurs membres ont utilisé des outils d'IA, détaillés ci-dessous.
 
 ### Outils utilisés
 
 | Membre | Outil (nom, version ou modèle) | Usage (comprendre, concevoir, coder, déboguer, rédiger, traduire…) | Parties concernées (fichiers, fonctions, questions) |
 |---|---|---|---|
-| … | … | … | … |
+| TODIVELO Yann Andronio | Claude (Anthropic), via claude.ai — modèle : … | Comprendre l'énoncé, coder pas à pas, déboguer, aide à la rédaction du README | … |
 
 ### Principales invites (prompts)
 
 Copiez les invites les plus importantes, telles qu'elles ont été écrites, en indiquant le membre concerné. Ajoutez le lien de partage de la conversation si l'outil le permet.
 
-1. …
-2. …
-
+1. « est ce que tu peut m' aider a faire ceci pas a pas et etape par etape  , j' aimerais que on le fait en python »
+2. « bref je veux que on reparte de 0 et je vais m' entrainer par moi même d' abord puis après tu me corrige  »
+3. …
 ### Ce que nous avons fait des réponses
 
 | Partie | Repris tel quel | Modifié (comment, pourquoi) | Rejeté (pourquoi) |
@@ -243,10 +255,7 @@ Tests, calculs à la main, comparaison avec la théorie… Indiquez au moins une
 
 | Membre | Contributions principales (parties, fichiers, fonctions) |
 |---|---|
-| … | … |
-| … | … |
-| … | … |
-
+| TODIVELO, Yann Andronio (seul membre du groupe AZCOM) | … |
 ---
 
 ## 9. Autres aides
@@ -257,10 +266,8 @@ Personnes consultées hors du groupe, sites, documentation, livres :
 
 ---
 
-Nous certifions que ce compte rendu décrit fidèlement le travail du groupe, que la section 7 est complète et que chacun de nous peut expliquer tout le code rendu.
+Je certifie que ce compte rendu décrit fidèlement mon travail, que la section 7 est complète et que je peux expliquer tout le code rendu.
 
 | Membre | Date |
 |---|---|
-| … | … |
-| … | … |
-| … | … |
+| TODIVELO, Yann Andronio |03/12/2026 |
