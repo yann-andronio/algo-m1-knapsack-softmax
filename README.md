@@ -73,17 +73,24 @@ Format de nos fichiers CSV (une ligne par réglage et par graine) :
 
 | Décision x | Ensemble | Poids emporté Σ wᵢxᵢ | Valeur emportée Σ vᵢxᵢ | Verdict du validateur (et raison) |
 |---|---|---|---|---|
-| (1, 1, 0) | {A, B} | … | … | … |
-| (1, 0, 0) | {A} | … | … | … |
-| (0, 1, 1) | {B, C} | … | … | … |
+| (1, 1, 0) | {A, B} | 7 | 12 | Refusé : le poids 7 dépasse K = 6 |
+| (1, 0, 0) | {A} | 4 | 7 | Refusé : le poids tient (4 ≤ 6) mais la valeur 7 est inférieure à V = 10 |
+| (0, 1, 1) | {B, C} | 6 | 10 | Accepté : 6 ≤ K et 10 ≥ V, c'est un témoin |
 
 **Prédiction** de la probabilité de succès d'une tentative uniforme, avec le raisonnement :
 
+Au premier tirage, A, B et C rentrent tous dans le sac vide : chacun est tiré avec la probabilité 1/3.
+
+- Si on tire A (poids 4), il reste 2 de capacité ; B et C pèsent 3, aucun ne rentre. La valeur finale est 7 < 10 : échec.
+- Si on tire B (poids 3), il reste 3 de capacité ; A pèse 4 et ne rentre pas, mais C rentre. Le sac {B, C} pèse 6 et vaut 10 : succès.
+- Si on tire C, le raisonnement est symétrique : on ajoute B, succès.
+
+Probabilité de succès = 1/3 × 0 + 1/3 × 1 + 1/3 × 1 = 2/3 ≈ 0,667.
 …
 
 ### Questions 2 et 3 — nos choix d'implémentation
 
-- Représentation des objets, d'une décision x et d'un témoin : …
+- Représentation des objets, d'une décision x et d'un témoin : un objet est une liste `[poids, valeur]` et l'instance est la liste `objets` de ces couples (l'objet i est `objets[i]`, indices à partir de 0). Une décision x est représentée par la liste des indices des objets emportés (par exemple `[1, 2]` pour le vecteur (0, 1, 1)) ; un témoin est une telle liste qui respecte la capacité K et atteint la cible V.
 - Ce que vérifie notre fonction de validation, dans quel ordre : …
 - Comment notre tentative liste les candidats (xⱼ = 0 et wⱼ + Σ wᵢxᵢ ≤ K) et s'arrête : …
 
