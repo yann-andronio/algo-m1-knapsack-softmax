@@ -64,6 +64,7 @@ Format de nos fichiers CSV (une ligne par réglage et par graine) :
 
 - `resultats/compromis_10.csv` : `instance` (nom de l'instance), `reglage` (uniforme, glouton_densite, T=…), `temperature` (valeur de T, vide pour l'uniforme), `graine`, `tentatives` (300), `succes` (nombre de tentatives réussies). Le taux se recalcule par `succes / tentatives`.
 - `resultats/approfondissement.csv` : `famille`, `n` (taille), `fraction_optimum` (70, 90 ou 100), `cible`, `reglage`, `graine`, `tentatives`, `succes`.
+- - `resultats/controle_cours_3.csv` : `instance`, `reglage` (uniforme), `graine`, `tentatives` (300), `succes`. Le taux se recalcule par `succes / tentatives`.
 
 ---
 
@@ -98,21 +99,26 @@ Probabilité de succès = 1/3 × 0 + 1/3 × 1 + 1/3 × 1 = 2/3 ≈ 0,667.
 
 | Instance | Graine | Tentatives | Succès | Taux |
 |---|---|---|---|---|
-| `cours_3` | 101 | … | … | … |
-| `cours_3` | 202 | … | … | … |
-| `cours_3` | 303 | … | … | … |
-| **Total** | | … | … | … |
+| `cours_3` | 101 | 300 | 196 | 0,653 |
+| `cours_3` | 202 | 300 | 198 | 0,660 |
+| `cours_3` | 303 | 300 | 201 | 0,670 |
+| **Total** | | 900 | 595 | 0,661 |
 
 Écart entre notre prédiction et notre mesure, et explication :
+Nous avions prédit 2/3 ≈ 0,667 ; nous mesurons 595/900 ≈ 0,661, soit un écart de 0,006. Cet écart est dû à la fluctuation aléatoire de l'échantillon : pour 900 tentatives et p = 2/3, l'écart typique attendu est √(p(1−p)/900) ≈ 0,016, et chaque graine seule (300 tentatives, écart typique ≈ 0,027) est elle aussi compatible avec 2/3. La mesure confirme donc la prédiction.
 
 …
 
 Notre solveur à budget sur `cours_3` et sur `impossible_3` (budget utilisé, réponse obtenue, témoin éventuel) :
+Avec un budget de 10 tentatives et la graine 101 : sur `cours_3` (V = 10), le solveur répond OUI dès la 1re tentative avec le témoin [2, 1] (les objets C puis B : poids 6, valeur 10). Sur `impossible_3` (V = 11), il répond INCONNU après avoir utilisé les 10 tentatives, sans témoin.
 
 …
 
 **Pourquoi le solveur renvoie-t-il `INCONNU` quand toutes les tentatives échouent ? Que peut-on conclure, et que ne peut-on pas conclure ?**
+Un OUI est une preuve : le témoin renvoyé a été vérifié par `valider`. Quand les 10 tentatives échouent, nous n'avons exploré que quelques sacs tirés au hasard, pas tous les sous-ensembles possibles.
 
+- **On peut conclure** : aucune solution n'a été trouvée avec ce budget et cette graine.
+- **On ne peut pas conclure** : qu'il n'existe aucune solution. Sur `impossible_3` c'est vrai (le meilleur sac vaut 10 < 11), mais le solveur ne peut pas le savoir : une instance avec une solution très rare donnerait aussi INCONNU. Prouver l'absence de solution demanderait d'examiner les 2ⁿ sous-ensembles ou d'utiliser un algorithme exact.
 …
 
 ---

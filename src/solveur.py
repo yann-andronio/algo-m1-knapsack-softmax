@@ -73,3 +73,16 @@ def tentative(objets, K, V, rng):
         sac.append(j)
         poids = poids + objets[j][0]
         valeur = valeur + objets[j][1]
+
+def solveur_budget(objets, K, V, budget, rng):
+    """Enchaîne au plus `budget` tentatives, s'arrête au premier témoin.
+
+    Renvoie (reponse, temoin, tentatives_utilisees) :
+    - ("OUI", temoin, n)  si un témoin est trouvé à la tentative n
+    - ("INCONNU", None, budget) si toutes les tentatives ont échoué
+    """
+    for numero in range(1, budget + 1):
+        temoin = tentative(objets, K, V, rng)
+        if temoin is not None:
+            return "OUI", temoin, numero
+    return "INCONNU", None, budget

@@ -1,6 +1,9 @@
 import random
 
-from solveur import charger_instance, poids_de, valeur_de, valider, choisir, tentative
+from solveur import (
+    charger_instance, poids_de, valeur_de, valider, choisir, tentative, solveur_budget,
+)
+from experiences import compter_succes
 
 
 def charger(nom):
@@ -108,6 +111,32 @@ def test_tentative_cible_deja_atteinte():
     assert tentative(objets, K, 0, random.Random(1)) == []
 
 
+def test_solveur_budget_deterministe():
+    objets, K, V = charger("cours_3")
+
+    # Le faux générateur prend toujours C puis B : succès dès la 1re tentative
+    reponse, temoin, utilise = solveur_budget(objets, K, V, 10, ToujoursLeDernier())
+    assert (reponse, temoin, utilise) == ("OUI", [2, 1], 1)
+
+    # Le faux générateur prend toujours A : échec à chaque tentative
+    reponse, temoin, utilise = solveur_budget(objets, K, V, 10, ToujoursLePremier())
+    assert (reponse, temoin, utilise) == ("INCONNU", None, 10)
+
+
+def test_solveur_budget_impossible_3():
+    objets, K, V = charger("impossible_3")
+    reponse, temoin, utilise = solveur_budget(objets, K, V, 10, random.Random(101))
+    assert (reponse, temoin, utilise) == ("INCONNU", None, 10)
+
+
+def test_compter_succes_reproductible():
+    objets, K, V = charger("cours_3")
+    # Même graine : exactement le même résultat
+    assert compter_succes(objets, K, V, 101, 300) == compter_succes(objets, K, V, 101, 300)
+    # Valeur mesurée pour la graine 101 (300 tentatives)
+    assert compter_succes(objets, K, V, 101, 300) == 196
+
+
 if __name__ == "__main__":
     test_poids_et_valeur()
     test_valider_question_1()
@@ -119,4 +148,7 @@ if __name__ == "__main__":
     test_tentative_resultats_possibles()
     test_tentative_impossible_3()
     test_tentative_cible_deja_atteinte()
+    test_solveur_budget_deterministe()
+    test_solveur_budget_impossible_3()
+    test_compter_succes_reproductible()
     print("Tous les tests passent.")
